@@ -1,0 +1,26 @@
+{
+  "name": "lemon-planet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "🍋 柠檬星球 - 柠檬电商 + 知识科普",
+  "workspaces": [
+    "apps/fe",
+    "apps/admin",
+    "services/api",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm --parallel -r run dev",
+    "build": "pnpm -r run build",
+    "dev:fe": "pnpm --filter lemon-planet-fe dev",
+    "dev:admin": "pnpm --filter lemon-planet-admin dev",
+    "dev:api": "pnpm --filter @lemon-planet/api start:dev"
+  },
+  "engines": {
+    "node": ">=18",
+    "pnpm": ">=8"
+  },
+  "dependencies": {
+    "dompurify": "^3.4.0"
+  }
+}
