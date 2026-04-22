@@ -19,7 +19,7 @@ async function seed() {
   await AppDataSource.initialize();
   console.log('✅ 数据库连接成功');
 
-  await AppDataSource.query('TRUNCATE TABLE users, addresses, categories, banners, articles, products, product_skus, cart_items, orders, order_items RESTART IDENTITY CASCADE');
+  await AppDataSource.query('TRUNCATE TABLE users, addresses, categories, banners, articles, products, product_skus, cart_items, orders, order_items, comments, comment_likes RESTART IDENTITY CASCADE');
 
   // 1. 测试用户
   const passwordHash = await bcrypt.hash('123456', 10);

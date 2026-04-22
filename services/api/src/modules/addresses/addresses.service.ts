@@ -2,12 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Address } from './address.entity';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 @Injectable()
 export class AddressesService {
   constructor(
     @InjectRepository(Address)
     private addrRepo: Repository<Address>,
+    private realtime: RealtimeGateway,
   ) {}
 
   async findAll(userId: number) {
@@ -22,7 +24,9 @@ export class AddressesService {
       await this.addrRepo.update({ user_id: userId }, { is_default: false });
     }
     const addr = this.addrRepo.create({ user_id: userId, ...dto });
-    return this.addrRepo.save(addr);
+    const saved = await this.addrRepo.save(addr);
+    this.realtime.emitToUser(userId, { type: 'addresses.updated', ts: Date.now() });
+    return saved;
   }
 
   async update(userId: number, id: number, dto: any) {
@@ -33,13 +37,16 @@ export class AddressesService {
     }
     const { id: _id, user_id: _uid, ...rest } = dto;
     Object.assign(row, rest);
-    return this.addrRepo.save(row);
+    const saved = await this.addrRepo.save(row);
+    this.realtime.emitToUser(userId, { type: 'addresses.updated', ts: Date.now() });
+    return saved;
   }
 
   async remove(userId: number, id: number) {
     const row = await this.addrRepo.findOne({ where: { id, user_id: userId } });
     if (!row) throw new NotFoundException('地址不存在');
     await this.addrRepo.remove(row);
+    this.realtime.emitToUser(userId, { type: 'addresses.updated', ts: Date.now() });
     return { ok: true };
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import {
   getGuestDisplayName,
   getPublisherLikeCount,
@@ -33,8 +33,7 @@ export default function TestimonialPublisherBar({ reviewId, replyMode }: Props) 
   const [liked, setLiked] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [replyText, setReplyText] = useState('');
-
-  const author = useMemo(() => getGuestDisplayName(), []);
+  const [author, setAuthor] = useState('访客');
 
   const refreshFromStorage = useCallback(() => {
     setLikeCount(getPublisherLikeCount(reviewId));
@@ -44,6 +43,7 @@ export default function TestimonialPublisherBar({ reviewId, replyMode }: Props) 
 
   useEffect(() => {
     setMounted(true);
+    setAuthor(getGuestDisplayName());
     refreshFromStorage();
   }, [refreshFromStorage]);
 

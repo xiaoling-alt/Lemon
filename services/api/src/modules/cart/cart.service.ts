@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
 import { CartItem } from './cart.entity';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 type BundleManifest = { lines: { sku_id: number; quantity: number }[] };
 
@@ -31,6 +32,7 @@ export class CartService {
   constructor(
     @InjectRepository(CartItem)
     private cartRepo: Repository<CartItem>,
+    private realtime: RealtimeGateway,
   ) {}
 
   async findAll(userId: number) {
@@ -78,6 +80,7 @@ export class CartService {
       if (saved.bundle_group_id) {
         await this.reevaluateBundleGroup(userId, saved.bundle_group_id);
       }
+      this.realtime.emitToUser(userId, { type: 'cart.updated', ts: Date.now() });
       return saved;
     }
 
@@ -90,7 +93,9 @@ export class CartService {
       bundle_title: null,
       bundle_manifest: null,
     });
-    return this.cartRepo.save(item);
+    const saved = await this.cartRepo.save(item);
+    this.realtime.emitToUser(userId, { type: 'cart.updated', ts: Date.now() });
+    return saved;
   }
 
   /**
@@ -143,7 +148,9 @@ export class CartService {
       }
     });
 
-    return this.findAll(userId);
+    const list = await this.findAll(userId);
+    this.realtime.emitToUser(userId, { type: 'cart.updated', ts: Date.now() });
+    return list;
   }
 
   async updateQuantity(userId: number, cartId: number, quantity: number) {
@@ -154,6 +161,7 @@ export class CartService {
     if (saved.bundle_group_id) {
       await this.reevaluateBundleGroup(userId, saved.bundle_group_id);
     }
+    this.realtime.emitToUser(userId, { type: 'cart.updated', ts: Date.now() });
     return saved;
   }
 
@@ -165,11 +173,13 @@ export class CartService {
     if (groupId) {
       await this.reevaluateBundleGroup(userId, groupId);
     }
+    this.realtime.emitToUser(userId, { type: 'cart.updated', ts: Date.now() });
     return item;
   }
 
   async clear(userId: number) {
     await this.cartRepo.delete({ user_id: userId });
+    this.realtime.emitToUser(userId, { type: 'cart.updated', ts: Date.now() });
   }
 
   async removeByIds(userId: number, cartIds: number[]) {
@@ -184,5 +194,6 @@ export class CartService {
     for (const gid of groupIds) {
       await this.reevaluateBundleGroup(userId, gid);
     }
+    this.realtime.emitToUser(userId, { type: 'cart.updated', ts: Date.now() });
   }
 }

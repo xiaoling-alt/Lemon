@@ -5,6 +5,7 @@ import * as bcrypt from 'bcryptjs';
 import { User } from './user.entity';
 import { Address } from '../addresses/address.entity';
 import { Order } from '../orders/order.entity';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 @Injectable()
 export class UsersService {
@@ -15,6 +16,7 @@ export class UsersService {
     private addressRepo: Repository<Address>,
     @InjectRepository(Order)
     private orderRepo: Repository<Order>,
+    private realtime: RealtimeGateway,
   ) {}
 
   async create(dto: any): Promise<User> {
@@ -54,6 +56,7 @@ export class UsersService {
     user.nickname = nickname;
     const saved = await this.userRepo.save(user);
     const { password_hash, ...safeUser } = saved;
+    this.realtime.emitToUser(userId, { type: 'profile.updated', ts: Date.now() });
     return safeUser;
   }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { UserTestimonialCard } from '@/components/user-testimonial-card';
 import {
   getGuestDisplayName,
@@ -20,11 +20,11 @@ export default function ReviewDetailClient({ testimonial }: { testimonial: UserT
   const [pointText, setPointText] = useState('');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [myLikes, setMyLikes] = useState<Record<string, true>>({});
-
-  const author = useMemo(() => getGuestDisplayName(), []);
+  const [author, setAuthor] = useState('访客');
 
   useEffect(() => {
     setMounted(true);
+    setAuthor(getGuestDisplayName());
     setPoints(loadReviewPoints(testimonial.id));
     setMyLikes(loadMyLikesForReview(testimonial.id));
   }, [testimonial.id]);

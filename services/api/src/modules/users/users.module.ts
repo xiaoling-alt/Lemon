@@ -6,9 +6,10 @@ import { UsersController } from './users.controller';
 import { Address } from '../addresses/address.entity';
 import { Order } from '../orders/order.entity';
 import { RolesGuard } from '../auth/roles.guard';
+import { RealtimeModule } from '../realtime/realtime.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Address, Order])],
+  imports: [TypeOrmModule.forFeature([User, Address, Order]), RealtimeModule],
   controllers: [UsersController],
   providers: [UsersService, RolesGuard],
   exports: [UsersService],

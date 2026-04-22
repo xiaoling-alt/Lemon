@@ -8,6 +8,7 @@ import { CartModule } from '../cart/cart.module';
 import { AddressesModule } from '../addresses/addresses.module';
 import { AuthModule } from '../auth/auth.module';
 import { AnalyticsModule } from '../analytics/analytics.module';
+import { RealtimeModule } from '../realtime/realtime.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AnalyticsModule } from '../analytics/analytics.module';
     AddressesModule,
     AuthModule,
     AnalyticsModule,
+    RealtimeModule,
   ],
   controllers: [OrdersController],
   providers: [OrdersService],

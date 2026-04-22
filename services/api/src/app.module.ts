@@ -11,6 +11,8 @@ import { OrdersModule } from './modules/orders/orders.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { BannersModule } from './modules/banners/banners.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { RealtimeModule } from './modules/realtime/realtime.module';
+import { CommentsModule } from './modules/comments/comments.module';
 
 function boolFromEnv(value?: string): boolean {
   return ['1', 'true', 'yes', 'on'].includes((value || '').toLowerCase());
@@ -48,6 +50,8 @@ function resolveDbSsl() {
     CategoriesModule,
     BannersModule,
     AnalyticsModule,
+    RealtimeModule,
+    CommentsModule,
   ],
 })
 export class AppModule {}

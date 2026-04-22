@@ -142,6 +142,20 @@ export type PagedOrdersPayload = {
   pageSize: number;
 };
 
+export type CommentNodePayload = {
+  id: number;
+  scope: 'product' | 'article' | 'service';
+  entity_id: string;
+  user_id: number;
+  parent_id: number | null;
+  text: string;
+  like_count: number;
+  author: string;
+  created_at: string;
+  replies: CommentNodePayload[];
+  liked?: boolean;
+};
+
 function normalizeError(payload: ApiErrorPayload, fallback: string): string {
   if (Array.isArray(payload.message)) {
     return payload.message.join('；');
@@ -395,5 +409,31 @@ export function reportVisit(visitor_id: string, path: string) {
   return request<{ success: boolean }>('/analytics/visit', {
     method: 'POST',
     body: JSON.stringify({ visitor_id, path }),
+  });
+}
+
+export function fetchEntityComments(scope: 'product' | 'article' | 'service', entityId: string) {
+  const params = new URLSearchParams();
+  params.set('scope', scope);
+  params.set('entity_id', entityId);
+  return request<CommentNodePayload[]>(`/comments?${params.toString()}`);
+}
+
+export function createEntityComment(body: {
+  scope: 'product' | 'article' | 'service';
+  entity_id: string;
+  text: string;
+  parent_id?: number;
+}) {
+  return request<CommentNodePayload>('/comments', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+export function toggleEntityCommentLike(commentId: number) {
+  return request<{ liked: boolean; like_count: number }>(`/comments/${commentId}/like`, {
+    method: 'POST',
+    body: JSON.stringify({}),
   });
 }

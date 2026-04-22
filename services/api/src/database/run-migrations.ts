@@ -22,7 +22,7 @@ async function runMigrations() {
   await dataSource.initialize();
   console.log('✅ 数据库连接成功');
 
-  const files = ['001_initial_schema.sql', '002_cart_price_mode.sql', '003_cart_bundle_manifest.sql'];
+  const files = ['001_initial_schema.sql', '002_cart_price_mode.sql', '003_cart_bundle_manifest.sql', '004_comments.sql'];
   for (const name of files) {
     const migrationPath = path.join(migrationsDir, name);
     if (!fs.existsSync(migrationPath)) {

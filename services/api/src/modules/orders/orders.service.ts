@@ -6,6 +6,7 @@ import { Order } from './order.entity';
 import { OrderItem } from './order-item.entity';
 import { CartService } from '../cart/cart.service';
 import { AnalyticsService } from '../analytics/analytics.service';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 @Injectable()
 export class OrdersService {
@@ -16,6 +17,7 @@ export class OrdersService {
     private orderItemRepo: Repository<OrderItem>,
     private cartService: CartService,
     private analyticsService: AnalyticsService,
+    private realtime: RealtimeGateway,
   ) {}
 
   async create(userId: number, dto: any) {
@@ -87,7 +89,10 @@ export class OrdersService {
       await this.cartService.clear(userId);
     }
 
-    return this.findOne(order.id, userId);
+    const result = await this.findOne(order.id, userId);
+    this.realtime.emitToUser(userId, { type: 'orders.updated', ts: Date.now() });
+    this.realtime.emitToUser(userId, { type: 'cart.updated', ts: Date.now() });
+    return result;
   }
 
   async findAll(userId: number, page = 1, pageSize = 10, status?: number) {
@@ -137,7 +142,9 @@ export class OrdersService {
     order.payment_time = new Date();
     order.payment_method = 'mock';
     order.pay_transaction_id = `MOCK_${Date.now()}`;
-    return this.orderRepo.save(order);
+    const saved = await this.orderRepo.save(order);
+    this.realtime.emitToUser(userId, { type: 'orders.updated', ts: Date.now() });
+    return saved;
   }
 
   async cancel(orderId: number, userId: number) {
@@ -146,7 +153,9 @@ export class OrdersService {
       throw new BadRequestException('只有待支付的订单可以取消');
     }
     order.status = 5;
-    return this.orderRepo.save(order);
+    const saved = await this.orderRepo.save(order);
+    this.realtime.emitToUser(userId, { type: 'orders.updated', ts: Date.now() });
+    return saved;
   }
 
   async adminFindAll(page = 1, pageSize = 20, status?: number) {
